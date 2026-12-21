@@ -1,0 +1,146 @@
+# ============================== SentryAC 配置文件 ==============================
+# 适用于 Purpur/Paper 1.21.11，适配本服已安装的插件生态（详见 adaptations 节）
+# 修改后执行 /sac reload 即可热重载
+
+prefix: "&c[&lSentry&fAC&c]&r "
+
+alerts:
+  # 有 sentryac.alerts 权限的玩家会收到告警
+  to-console: true
+  # 同一玩家同一检查的告警/加重间隔（毫秒），防止刷屏
+  cooldown-ms: 1200
+  # 是否写入 plugins/SentryAC/logs/alerts.log
+  log-file: true
+
+violation:
+  # 违规等级（VL）无新增违规多久后自动衰减清零（秒）
+  decay-seconds: 60
+  # 处罚命令（按顺序以控制台身份执行），支持 {player} {check} {vl}
+  punish-commands:
+    - "kick {player} Unfair advantage detected ({check})"
+  # 处罚后 VL 清零并给与的冷却时间（毫秒）
+  punish-cooldown-ms: 5000
+  # RapidBan 适配：检测到 RapidBan 时改用 RapidBan 处罚（命令可自定义）
+  use-rapidban: false
+  rapidban-command: "rapidban {player} {check}"
+
+# 各种合法行为导致的检测豁免时间（毫秒）
+grace:
+  join-ms: 5000
+  teleport-ms: 2000
+  world-change-ms: 3000
+  portal-ms: 4000
+  respawn-ms: 3000
+  velocity-ms: 1500
+  damage-ms: 800
+  explosion-ms: 3000
+
+worlds:
+  # 这些世界完全禁用检测
+  blacklist: []
+
+checks:
+  fly:
+    enabled: true
+    # 空中滞留超过多少 tick 且几乎垂直不动则判定悬停（20 tick = 1 秒）
+    max-air-ticks: 16
+    # 持续上升超过多少 tick 判定
+    max-ascent-ticks: 14
+    punish-vl: 8
+    setback: true
+  speed:
+    enabled: true
+    # 基础最大水平速度（方块/秒）；疾跑跳跃约 5.6，速度效果会按等级自动放大
+    max-bps: 7.2
+    punish-vl: 8
+    setback: true
+  jesus:
+    enabled: true
+    # 水面行走速度阈值（方块/秒）
+    max-bps: 6.5
+    # 持续多少个采样窗口（每窗口 100ms，20 约等于 2 秒）才判定
+    min-ticks: 20
+    punish-vl: 10
+    setback: true
+  nofall:
+    enabled: true
+    # 掉落超过多少格落地却无摔落伤害才判定
+    min-fall-distance: 6.0
+    punish-vl: 6
+    # 仅告警不处罚（受领地保护等插件取消摔落伤害影响，建议保持 true）
+    alert-only: true
+  reach:
+    enabled: true
+    # 额外容差（格），基于玩家 entity_interaction_range 属性叠加
+    extra-reach: 0.85
+    # 按延迟追加容差（每 100ms 延迟约给 2 格/秒 × 延迟的一半），上限 0.8 格
+    ping-compensation: true
+    punish-vl: 5
+  killaura:
+    enabled: true
+    # 在此时间窗口内攻击超过 max-targets 个不同目标判定多目标
+    target-window-ms: 600
+    max-targets: 2
+    punish-vl: 6
+  autoclicker:
+    enabled: true
+    # 超过该 CPS 且点击间隔方差极低才判定
+    max-cps: 19.0
+    min-samples: 30
+    max-deviation-ms: 10.0
+    punish-vl: 10
+  fastbreak:
+    enabled: true
+    # 挖掘间隔低于该值判定（按方块硬度自适应放宽，软方块下限，建议 40-50）
+    min-interval-ms: 45
+    punish-vl: 6
+    cancel: true
+  fastplace:
+    enabled: true
+    min-interval-ms: 55
+    streak: 3
+    max-per-second: 9
+    punish-vl: 8
+    cancel: true
+  scaffold:
+    enabled: true
+    punish-vl: 6
+    cancel: true
+  commandspam:
+    enabled: true
+    max-commands: 8
+    window-seconds: 3
+    punish-vl: 6
+    cancel: true
+
+# ============================== 插件 / 模组适配 ==============================
+# true = 安装该插件时自动启用对应放宽/豁免逻辑；未安装则自动忽略
+# 可使用 /sac adapters 查看实际生效情况
+adaptations:
+  # 技能插件：二段跳/冲刺/传送 给与移动豁免，并放宽速度阈值
+  AuraSkills: true
+  # 坐下/躺下会改变碰撞箱与位置，豁免移动检测
+  GSit: true
+  # 连锁挖矿：同 tick 多方块瞬间破坏豁免
+  VeinMiner: true
+  # 创世神：存在编辑会话或 worldedit 权限时豁免方块检测
+  WorldEdit: true
+  # 领地插件：传送/击退给与豁免
+  Dominion: true
+  # 轨道打击/炮：爆炸击飞给与较长移动豁免
+  OrbitalStrike: true
+  # 自定义武器：攻击距离额外容差 +1.5 格
+  WeaponMaker: true
+  # 跨版本：非原生协议客户端放宽移动/距离阈值，并关闭依赖原版视角的检测
+  ViaVersion: true
+  ViaBackwards: true
+  # 登录插件：未登录玩家不参与检测
+  AuthMe: true
+  # 控制玩家类插件：被控制时豁免（也支持 /sac exempt 手动豁免）
+  ControlPlayer: true
+  # 以下插件主要用于交互/NPC/经济，做 NPC 伤害与界面豁免
+  Multiverse: true
+  SimpleRTP: true
+  QuickShop: true
+  Shopkeepers: true
+  ProtocolLib: true

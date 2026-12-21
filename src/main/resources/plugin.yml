@@ -1,0 +1,86 @@
+name: SentryAC
+version: 1.0.0
+main: com.sentryac.SentryAC
+api-version: '1.21'
+description: 轻量服务端反作弊，针对 Purpur/Paper 1.21.11 优化，内置本服插件生态适配
+author: SentryAC
+softdepend:
+  - AuraSkills
+  - GSit
+  - VeinMiner
+  - veinminer
+  - WorldEdit
+  - FastAsyncWorldEdit
+  - Dominion
+  - OrbitalStrikeCannon
+  - orbitalstrike
+  - OrbitalStrike
+  - WeaponMaker
+  - ViaVersion
+  - ViaBackwards
+  - ProtocolLib
+  - AuthMe
+  - ControlPlayer
+  - Multiverse-Core
+  - SimpleRTP
+  - QuickShop-Hikari
+  - QuickShop
+  - Shopkeepers
+  - ExcellentCrates
+  - KaMenu
+  - WkKit
+  - PlayerTitle
+  - TrChat
+  - LuckPerms
+  - Vault
+  - PlaceholderAPI
+  - RapidBan
+  - CoreProtect
+  - SimpleVoiceChat
+  - voicechat
+
+commands:
+  sentryac:
+    aliases: [sac, sentry]
+    description: SentryAC 反作弊管理命令
+    permission: sentryac.command
+    usage: /sac help
+
+permissions:
+  sentryac.admin:
+    default: op
+    children:
+      sentryac.command: true
+      sentryac.alerts: true
+  sentryac.command:
+    default: op
+  sentryac.alerts:
+    default: op
+  sentryac.bypass:
+    default: op
+  sentryac.exempt:
+    default: op
+  sentryac.bypass.fly:
+    default: false
+  sentryac.bypass.speed:
+    default: false
+  sentryac.bypass.jesus:
+    default: false
+  sentryac.bypass.nofall:
+    default: false
+  sentryac.bypass.reach:
+    default: false
+  sentryac.bypass.killaura:
+    default: false
+  sentryac.bypass.autoclicker:
+    default: false
+  sentryac.bypass.fastbreak:
+    default: false
+  sentryac.bypass.fastplace:
+    default: false
+  sentryac.bypass.scaffold:
+    default: false
+  sentryac.bypass.commandspam:
+    default: false
+  sentryac.bypass.build:
+    default: false
